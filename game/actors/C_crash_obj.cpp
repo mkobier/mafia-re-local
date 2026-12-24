@@ -111,12 +111,14 @@ bool CreateCrashActors(I3D_frame *frm, S_vector &pos, S_vector &dir, float power
         model->Release();
         return false;
     }
-    model->SetPos(frm->GetWorldPos());
-    model->SetRot(frm->GetWorldRot());
-    model->SetScale(frm->GetWorldScale());
-    model->Update();
-    model->LinkTo(NULL, 0);
-    act_mission->GetScene()->SetFrameSector(model);
+    I3D_model &mdl = *model;
+    I3D_frame &frame = *frm;
+    mdl.SetPos(frame.GetWorldPos());
+    mdl.SetRot(frame.GetWorldRot());
+    mdl.SetScale(frame.GetWorldScale());
+    mdl.Update();
+    mdl.LinkTo(NULL, 0);
+    act_mission->GetScene()->SetFrameSector(&mdl);
     char buf[32];
     strcpy(buf, name);
     char *dot = strrchr(buf, '.');
@@ -132,21 +134,22 @@ bool CreateCrashActors(I3D_frame *frm, S_vector &pos, S_vector &dir, float power
         }
     }
     I3D_COLLISION col;
-    I3D_frame *hit = act_mission->GetScene()->TestColHierarchy(pos, dir, model, col, 0, NULL, 0, NULL);
+    I3D_frame *hit = act_mission->GetScene()->TestColHierarchy(pos, dir, &mdl, col, 0, NULL, 0, NULL);
+    int &lv = levels;
     if (hit)
     {
-        while (hit->GetType() != FRAME_MODEL && hit->GetType() != FRAME_SECTOR && levels > 0)
+        while (hit->m_Type != FRAME_MODEL && hit->m_Type != FRAME_SECTOR && lv > 0)
         {
-            hit = hit->GetParent();
-            levels--;
+            hit = hit->m_pParent;
+            lv--;
         }
     }
-    C_actor::DebustizeFrame(model);
+    C_actor::DebustizeFrame(&mdl);
     std::vector<C_crash_obj *> objs;
-    S_hlp::CreateActor(model, model, dir, hit, all_roots, buf, number, power, physics, objs);
-    model->Release();
-    for (int i = objs.size(); i != 0;)
-        objs[--i]->FindActors();
+    S_hlp::CreateActor(&mdl, &mdl, dir, hit, all_roots, buf, number, power, physics, objs);
+    mdl.Release();
+    for (int i = objs.size(); i--;)
+        objs[i]->FindActors();
     return true;
 }
 

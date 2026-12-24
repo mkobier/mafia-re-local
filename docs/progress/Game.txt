@@ -442,7 +442,7 @@
 0x00430b90  100.00%   $E25(1)
 0x00430ba0  100.00%   ModelColiisionsOFF
 0x00430bb0  100.00%   `ModelColiisionsOFF'::`2'::S_hlp::CollsOff
-0x00430c50  100.00%*  CreateCrashActors
+0x00430c50  100.00%   CreateCrashActors
 0x004311d0  100.00%   `CreateCrashActors'::`2'::S_hlp::CreateActor
 0x00431710  100.00%   CreateCrashModel
 0x00431a00  100.00%   DoChange
